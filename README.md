@@ -1,34 +1,73 @@
 # Industrial IoT Monitoring System
 
-A C# and ASP.NET Core Web API project that simulates industrial machine monitoring through sensor readings. The system generates temperature, humidity and pressure data, evaluates machine operating conditions, detects sensor faults and exposes machine information through REST API endpoints.
+A C# and ASP.NET Core Web API project that simulates industrial machine sensor readings, monitors machine conditions, and stores sensor data in a SQLite database.
 
-This project is being developed as a practical learning and portfolio project to explore C#, object-oriented programming, backend development, REST APIs and database integration.
+The project demonstrates object-oriented programming, REST API development, database integration, and sensor monitoring concepts.
 
-## Project Objectives
+## Project Overview
 
-- Simulate industrial machines and sensor readings without requiring physical hardware.
-- Monitor temperature, humidity and pressure.
-- Classify machine operating conditions.
-- Detect invalid sensor readings and sensor faults.
-- Expose machine data through REST API endpoints.
-- Develop database functionality for storing machine information and historical readings.
-- Build a foundation for a future industrial monitoring dashboard.
+The Industrial IoT Monitoring System simulates multiple industrial machines equipped with temperature, humidity, and pressure sensors.
 
-## Technologies and Tools
+The system can:
+- Generate simulated sensor readings.
+- Monitor machine operating conditions.
+- Detect abnormal sensor readings and sensor faults.
+- Classify machine status based on temperature thresholds.
+- Store machine information and sensor history in SQLite.
+- Retrieve machine information through REST API endpoints.
+- Refresh sensor readings and persist new records.
 
-| Category | Technology / Tool |
+## Technologies Used
+
+| Technology | Purpose |
 |---|---|
-| Programming Language | C# |
-| Framework | .NET 10 |
-| Backend | ASP.NET Core Web API |
-| API Architecture | Minimal APIs |
-| API Documentation & Testing | Swagger UI / Swashbuckle |
-| Database (Learning & Planned Integration) | SQLite |
-| ORM (Planned) | Entity Framework Core |
-| Code Editor | Visual Studio Code |
-| Development Environment | Ubuntu 24.04 (WSL2) |
-| Operating System | Windows 10 |
-| Version Control | Git / GitHub |
+| C# | Application development |
+| .NET 10 | Development platform |
+| ASP.NET Core Minimal API | REST API development |
+| Entity Framework Core 10 | Database operations and ORM |
+| SQLite | Relational database |
+| Swagger / OpenAPI | API documentation and testing |
+| VS Code | Development environment |
+| Ubuntu on WSL | Development environment |
+| Git & GitHub | Version control |
+
+## System Architecture
+
+```text
++---------------------------+
+|      SensorSimulator      |
+|                           |
+|  Temperature Sensor       |
+|  Humidity Sensor          |
+|  Pressure Sensor          |
+|                           |
+|  Machine Monitoring      |
++-------------+-------------+
+              |
+              v
++---------------------------+
+|    IndustrialIoT.API      |
+|                           |
+|  ASP.NET Core Minimal API |
+|                           |
+|  Machine Endpoints        |
+|  Sensor Reading Endpoints |
+|  Refresh Operations      |
++-------------+-------------+
+              |
+              v
++---------------------------+
+|    Entity Framework Core  |
++-------------+-------------+
+              |
+              v
++---------------------------+
+|       SQLite Database     |
+|                           |
+|  Machines                 |
+|  SensorReadings           |
++---------------------------+
+```
 
 ## Project Structure
 
@@ -45,249 +84,262 @@ IndustrialIoT/
 │   ├── HumiditySensor.cs
 │   └── PressureSensor.cs
 │
-└── IndustrialIoT.API/
-    ├── Program.cs
-    ├── Properties/
-    ├── industrial_iot.db
-    └── IndustrialIoT.API.csproj
+├── IndustrialIoT.API/
+│   ├── Data/
+│   │   └── AppDbContext.cs
+│   │
+│   ├── Models/
+│   │   ├── Machine.cs
+│   │   └── SensorReading.cs
+│   │
+│   ├── Migrations/
+│   │
+│   ├── Program.cs
+│   ├── industrial_iot.db
+│   └── IndustrialIoT.API.csproj
+│
+└── README.md
 ```
 
-*The database file is part of the SQLite learning setup; persistent API integration is still under development.*
-
-## System Architecture
-
-```text
-+---------------------------+
-|     Sensor Simulator      |
-|                           |
-| Temperature Sensor        |
-| Humidity Sensor           |
-| Pressure Sensor           |
-+-------------+-------------+
-              |
-              v
-+---------------------------+
-|       MachineMonitor      |
-|                           |
-| Machine Management       |
-| Sensor Readings          |
-| Status Evaluation        |
-| Fault Validation         |
-+-------------+-------------+
-              |
-              v
-+---------------------------+
-|    ASP.NET Core Web API   |
-|                           |
-| GET /api/machines         |
-| GET /api/machines/{id}    |
-| GET /api/machines/{id}/status |
-| POST /api/machines/{id}/refresh |
-+-------------+-------------+
-              |
-              v
-+---------------------------+
-|       JSON Responses      |
-|                           |
-| Swagger UI / API Clients  |
-+---------------------------+
-```
-
-## Features Implemented
+## Implemented Features
 
 ### 1. Sensor Simulation
 
-Three sensor classes generate simulated industrial readings:
+Three sensor types simulate industrial machine readings:
 
-- Temperature Sensor
-- Humidity Sensor
-- Pressure Sensor
+- Temperature sensor
+- Humidity sensor
+- Pressure sensor
 
-Readings are generated using C# `Random` and `Math.Round()`.
+Each machine has its own sensor instances and can generate new readings.
 
-All readings are simulated and are not measurements from physical industrial equipment.
+### 2. Machine Status Monitoring
 
-### 2. Object-Oriented Programming
+Machine status is determined using temperature thresholds.
 
-Implemented OOP concepts include:
+| Temperature | Status |
+|---|---|
+| Below 60°C | Normal |
+| 60°C – 79.9°C | Warning |
+| 80°C and above | Alert |
 
-- Classes and objects
-- Constructors
-- Properties and encapsulation
-- Methods
-- Interfaces
-- Enums
-- Constructor injection
-- Lists and collections
+The simulator also validates sensor readings and identifies invalid readings as sensor faults.
 
-The `ISensor` interface provides a common structure for different sensor implementations.
+Supported machine statuses:
 
-### 3. Machine Monitoring
+- Unknown
+- Normal
+- Warning
+- Alert
+- SensorFault
 
-The `MachineMonitor` class manages multiple machine instances.
+### 3. Database Integration
 
-Each machine contains:
+Entity Framework Core connects the ASP.NET Core API to SQLite.
 
+The database contains two main tables:
+
+**Machines**
+
+Stores machine information:
+- Machine ID
+- Machine name
+- Current status
+
+**SensorReadings**
+
+Stores historical sensor information:
+- Reading ID
 - Machine ID
 - Temperature
 - Humidity
 - Pressure
-- Operating status
+- Reading status
+- Reading timestamp
 
-### 4. Machine Status Classification
+The database uses a one-to-many relationship: one machine can have multiple sensor readings.
 
-Machines are classified based on temperature readings:
+### 4. REST API Endpoints
 
-| Temperature | Machine Status |
-|---|---|
-| Below 60 °C | Normal |
-| 60–79.9 °C | Warning |
-| 80 °C and above | Alert |
-| Invalid sensor readings | SensorFault |
+The API currently supports the following endpoints:
 
-Sensor validation includes:
-
-- Temperature below 0 °C
-- Humidity below 0% or above 100%
-- Pressure at or below 0
-
-These are simplified simulation rules for this project, not universal industrial sensor specifications.
-
-### 5. REST API Development
-
-An ASP.NET Core Web API was created and connected to the SensorSimulator project.
-
-The API uses Minimal APIs and dependency injection to access machine data.
-
-Implemented endpoints:
-
-| HTTP Method | Endpoint | Description |
+| Method | Endpoint | Description |
 |---|---|---|
 | GET | `/api/machines` | Retrieve all machines |
-| GET | `/api/machines/{id}` | Retrieve an individual machine |
-| GET | `/api/machines/{id}/status` | Retrieve an individual machine's status |
-| POST | `/api/machines/{id}/refresh` | Generate new sensor readings and update machine status |
+| GET | `/api/machines/{id}` | Retrieve machine details and recent readings |
+| GET | `/api/machines/{id}/status` | Retrieve machine status |
+| GET | `/api/machines/{id}/readings` | Retrieve sensor reading history |
+| POST | `/api/machines/{id}/refresh` | Generate new readings and save them to the database |
 
-### 6. API Testing
+### 5. Sensor History and Validation
 
-Swagger UI is configured for API documentation and testing.
+The sensor history endpoint supports an optional `limit` query parameter.
 
-Tested functionality includes:
+Examples:
 
-- Retrieving all machine records.
-- Retrieving individual machine information.
-- Retrieving machine operating status.
-- Refreshing sensor readings.
-- Handling non-existent machine IDs with HTTP 404.
-- Returning successful requests with HTTP 200.
-
-Example JSON response:
-
-```json
-{
-  "machineID": "MACHINE-001",
-  "temperature": 72.3,
-  "humidity": 42.8,
-  "pressure": 46.0,
-  "status": "Warning",
-  "errors": []
-}
+```http
+GET /api/machines/1/readings
+GET /api/machines/1/readings?limit=2
 ```
 
-## Development Progress
+Features:
+- Returns the newest readings first.
+- Defaults to 10 readings.
+- Supports limits between 1 and 100.
+- Returns HTTP 400 for invalid limits.
+- Returns HTTP 404 when the requested machine does not exist.
+- Returns an empty array when a machine exists but has no readings.
 
-- [x] Create C# console-based sensor simulator.
-- [x] Implement temperature, humidity and pressure sensors.
-- [x] Implement machine management.
-- [x] Implement sensor validation and fault detection.
-- [x] Implement machine status classification.
-- [x] Create ASP.NET Core Web API.
-- [x] Configure Swagger UI.
-- [x] Connect SensorSimulator to the API through a project reference.
-- [x] Implement GET endpoints for machine information.
-- [x] Implement POST endpoint for refreshing sensor readings.
-- [x] Test API responses using Swagger UI.
-- [ ] Complete SQLite fundamentals and SQL exercises.
-- [ ] Integrate SQLite with the Web API.
-- [ ] Implement Entity Framework Core.
-- [ ] Store machine information and historical sensor readings.
-- [ ] Implement automatic sensor refreshing.
-- [ ] Develop an industrial monitoring dashboard.
-- [ ] Implement alerts and notifications.
-- [ ] Add project documentation and deployment instructions.
+### 6. Sensor Refresh and Database Updates
 
-## Running the Project
+The refresh endpoint:
 
-### Requirements
+1. Retrieves the requested machine from SQLite.
+2. Finds the corresponding simulated machine.
+3. Generates new sensor readings.
+4. Validates readings and determines machine status.
+5. Updates the machine's current status.
+6. Inserts a new sensor reading record.
+7. Saves the changes using Entity Framework Core.
+
+Example:
+
+```http
+POST /api/machines/1/refresh
+```
+
+## Installation and Setup
+
+### Prerequisites
 
 - .NET 10 SDK
-- Visual Studio Code
-- Ubuntu on WSL2 (or another supported .NET environment)
+- Visual Studio Code or another C# IDE
+- SQLite
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/syamilshafie22-tech/Industrial_IoT_Monitoring
+git clone https://github.com/YOUR-USERNAME/IndustrialIoT.git
+
 cd IndustrialIoT
 ```
 
-### 2. Run the Sensor Simulator
+### 2. Restore dependencies
 
 ```bash
-cd SensorSimulator
+cd IndustrialIoT.API
+
+dotnet restore
+```
+
+### 3. Configure the SQLite database
+
+The application uses `industrial_iot.db` in the API project directory.
+
+For a new database, create the required tables using SQLite:
+
+```sql
+CREATE TABLE Machines (
+    MachineId INTEGER PRIMARY KEY,
+    MachineName TEXT NOT NULL,
+    Status TEXT NOT NULL
+);
+
+CREATE TABLE SensorReadings (
+    ReadingId INTEGER PRIMARY KEY AUTOINCREMENT,
+    MachineId INTEGER NOT NULL,
+    Temperature REAL NOT NULL,
+    Humidity REAL NOT NULL,
+    Pressure REAL NOT NULL,
+    Status TEXT NOT NULL,
+    ReadingTime TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (MachineId)
+        REFERENCES Machines(MachineId)
+);
+
+CREATE INDEX IX_SensorReadings_MachineId
+ON SensorReadings(MachineId);
+```
+
+Add initial machine records if required:
+
+```sql
+INSERT INTO Machines (MachineName, Status)
+VALUES
+    ('MACHINE-001', 'Unknown'),
+    ('MACHINE-002', 'Unknown'),
+    ('MACHINE-004', 'Unknown');
+```
+
+The current baseline migration was created for an existing database schema. For a fresh database, create the tables and index before applying that migration.
+
+### 4. Run the API
+
+```bash
 dotnet run
 ```
 
-### 3. Run the Web API
+Open the Swagger UI using the local URL displayed in the terminal, followed by `/swagger`.
 
-Open another terminal:
-
-```bash
-cd IndustrialIoT/IndustrialIoT.API
-dotnet run
-```
-
-### 4. Access Swagger UI
-
-Open the local URL displayed in the terminal, followed by:
+Example:
 
 ```text
-/swagger
+http://localhost:5248/swagger
 ```
 
-Use Swagger UI to explore and test the available API endpoints.
+The port may differ depending on your launch configuration.
 
-## Learning Outcomes
+## Testing
 
-Through this project, I am developing practical experience in:
+The API has been tested through Swagger UI.
 
-- C# programming and .NET development.
-- Object-oriented programming principles.
-- Interface-based design.
-- Dependency injection.
-- REST API development.
-- HTTP methods and response codes.
-- JSON data serialization.
-- LINQ and collection operations.
-- Exception handling and sensor validation.
-- SQL and relational database fundamentals.
+Verified functionality includes:
+
+- Retrieving all machine records.
+- Retrieving individual machine information.
+- Retrieving machine status.
+- Retrieving historical sensor readings.
+- Sorting readings by timestamp.
+- Applying reading limits.
+- Rejecting invalid limit values with HTTP 400.
+- Returning HTTP 404 for nonexistent machines.
+- Returning empty arrays for machines without sensor history.
+- Generating new sensor readings.
+- Updating machine status in SQLite.
+- Persisting new sensor reading records.
+
+## Skills Demonstrated
+
+- C# programming and object-oriented design
+- Classes, interfaces, constructors and enums
+- Dependency injection
+- Sensor simulation and data validation
+- ASP.NET Core Minimal API
+- RESTful API development
+- Entity Framework Core
+- SQLite database design
+- One-to-many relationships
+- Asynchronous database operations
+- LINQ queries
+- HTTP status codes and error handling
+- Swagger API testing
+- Git and GitHub
 
 ## Future Improvements
 
-The long-term goal is to develop this into a more complete Industrial IoT monitoring application with:
+Planned enhancements:
 
-- Persistent machine and sensor data storage.
-- Historical sensor data analysis.
-- Real-time or periodic sensor updates.
-- Interactive machine monitoring dashboard.
-- Visual charts for temperature, humidity and pressure.
-- Automated warning and alert notifications.
-- Potential integration with physical IoT hardware such as ESP32.
+- [ ] Implement pagination for sensor history.
+- [ ] Add a web-based monitoring dashboard.
+- [ ] Display historical sensor readings using charts.
+- [ ] Implement configurable machine alert thresholds.
+- [ ] Add real-time monitoring and notifications.
+- [ ] Integrate physical IoT hardware such as ESP32 sensors.
+- [ ] Explore MQTT for real-world sensor communication.
+- [ ] Add automated unit and integration tests.
 
----
+## Project Status
 
-**Project Status:** In Development
+**Currently implemented:** Sensor simulation, machine monitoring, ASP.NET Core REST API, SQLite database integration, EF Core operations, and sensor history retrieval.
 
-**Project Type:** Industrial IoT Simulation / Backend Development
-
-**Primary Technologies:** C#, .NET 10, ASP.NET Core Web API, SQLite and Entity Framework Core.
+The project is under active development, with dashboard development and real hardware integration planned for future stages.
