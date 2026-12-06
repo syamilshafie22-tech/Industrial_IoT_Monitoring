@@ -219,7 +219,7 @@ POST /api/machines/1/refresh
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/IndustrialIoT.git
+git clone https://github.com/syamilshafie22-tech/IndustrialIoT.git
 
 cd IndustrialIoT
 ```
